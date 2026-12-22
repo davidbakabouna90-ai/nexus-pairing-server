@@ -1,0 +1,16 @@
+{
+  "name": "nexus-pairing-server",
+  "version": "1.0.0",
+  "description": "Serveur de Pairing Code WhatsApp officiel pour NEXUS BOT PRIME-X",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^6.7.9",
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "pino": "^9.1.0"
+  }
+}
