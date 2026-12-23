@@ -1,19 +1,15 @@
 {
-  "name": "nexus-bot-prime-x",
-  "version": "2.1.0",
-  "description": "Serveur de connexion WhatsApp et commandes NEXUS BOT PRIME-X",
+  "name": "nexus-pairing-server",
+  "version": "2.3.0",
+  "description": "NEXUS BOT PRIME-X — Jumelage WhatsApp + Commandes locales",
   "main": "server.js",
-  "type": "module",
   "scripts": {
     "start": "node server.js"
   },
-  "engines": {
-    "node": ">=20"
-  },
   "dependencies": {
-    "@whiskeysockets/baileys": "7.3.0",
+    "@whiskeysockets/baileys": "^6.7.9",
     "cors": "^2.8.5",
-    "express": "^4.21.2",
-    "pino": "^9.6.0"
+    "express": "^4.19.2",
+    "pino": "^9.1.0"
   }
 }
