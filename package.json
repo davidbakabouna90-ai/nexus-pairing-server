@@ -1,7 +1,7 @@
 {
   "name": "nexus-pairing-server",
-  "version": "2.3.0",
-  "description": "NEXUS BOT PRIME-X — Jumelage WhatsApp + Commandes locales",
+  "version": "2.7.0",
+  "description": "NEXUS BOT PRIME-X — Serveur WhatsApp persistant",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
@@ -11,5 +11,8 @@
     "cors": "^2.8.5",
     "express": "^4.19.2",
     "pino": "^9.1.0"
+  },
+  "overrides": {
+    "libsignal": "6.0.1"
   }
 }
