@@ -18,12 +18,12 @@ app.use(cors());
 app.use(express.json());
 
 const PORT = process.env.PORT || 3000;
-const VERSION = '2.7.0';
+const VERSION = '2.7.1';
 const PREFIX = '.';
 const DEFAULT_BOT_NAME = 'GG Nexus Bot';
 const DEFAULT_OWNER_NAME = '[GG] Nexus';
 const MASTER_PHONE = String(process.env.MASTER_OWNER_PHONE || '242057963493').replace(/[^0-9]/g, '');
-const AUTH_BASE = '/tmp/nexus_sessions';
+const AUTH_BASE = process.env.SESSIONS_DIR || path.join(__dirname, 'sessions');
 const DB_FILE = path.join(AUTH_BASE, 'nexus_registry.json');
 const GROQ_API_KEY = (process.env.GROQ_API_KEY || '').trim();
 const GROQ_MODEL = (process.env.GROQ_MODEL || 'openai/gpt-oss-20b').trim();
@@ -776,13 +776,34 @@ app.get('/status', (req, res) => {
 app.get('/', (_req, res) => res.send(`GG NEXUS BOT v${VERSION} — IA Chat Auto ${GROQ_API_KEY ? 'ACTIVE' : 'clé manquante'} · Licences 01/02/03 · Auto-reconnect ON !`));
 
 loadRegistry();
-app.listen(PORT, () => {
-  console.log(`GG NEXUS v${VERSION} port ${PORT} (Master: 01)`);
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`GG NEXUS v${VERSION} port ${PORT} (Master: 01) | Sessions: ${AUTH_BASE} | IA: ${GROQ_API_KEY ? 'ACTIVE' : 'absente'}`);
+  let restored = 0;
   try {
     fs.readdirSync(AUTH_BASE).forEach((entry) => {
       if (/^\d{8,15}$/.test(entry) && fs.existsSync(path.join(AUTH_BASE, entry, 'creds.json'))) {
-        createSession(entry, true).catch(() => {});
+        restored += 1;
+        createSession(entry, true).catch((e) => console.error(`[${entry}] restore err:`, e?.message || e));
       }
     });
   } catch {}
+
+  const autoPhone = cleanPhone(process.env.PHONE_NUMBER || '');
+  if (autoPhone.length >= 8 && autoPhone.length <= 15) {
+    const credsPath = path.join(AUTH_BASE, autoPhone, 'creds.json');
+    if (!fs.existsSync(credsPath)) {
+      console.log(`[${autoPhone}] Demande de code de jumelage...`);
+      createSession(autoPhone, false).then(async ({ st }) => {
+        await sleep(2500);
+        if (st.connected || st.sock?.authState?.creds?.registered) return;
+        const code = await st.sock.requestPairingCode(autoPhone);
+        const pretty = code.match(/.{1,4}/g)?.join('-') || code;
+        console.log('========================================');
+        console.log(`CODE DE JUMELAGE WHATSAPP (${autoPhone}) : ${pretty}`);
+        console.log('========================================');
+      }).catch((e) => console.error(`[${autoPhone}] Erreur code jumelage:`, e?.message || e));
+    } else if (restored === 0) {
+      createSession(autoPhone, true).catch(() => {});
+    }
+  }
 });
